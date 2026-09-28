@@ -1,0 +1,22 @@
+{
+  "name": "compass-kids-dashboard",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@ant-design/icons": "^6.1.0",
+    "antd": "^6.1.2",
+    "dayjs": "^1.11.18",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "throttle-debounce": "5.0.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.1.2",
+    "vite": "^7.3.0"
+  }
+}
