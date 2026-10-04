@@ -12,7 +12,6 @@ import {
   Layout,
   Menu,
   Modal,
-  Popconfirm,
   Progress,
   Result,
   Segmented,
@@ -24,6 +23,7 @@ import {
 } from 'antd';
 import {
   BookOutlined,
+  CalendarOutlined,
   CopyOutlined,
   DatabaseOutlined,
   DeleteOutlined,
@@ -61,7 +61,7 @@ async function readResponse(response) {
 }
 
 function Dashboard() {
-  const { message } = AntApp.useApp();
+  const { message, modal } = AntApp.useApp();
   const [token, setToken] = useState(() => sessionStorage.getItem(TOKEN_KEY) || '');
   const [environment, setEnvironment] = useState(() => sessionStorage.getItem(ENVIRONMENT_KEY) || 'test');
   const [account, setAccount] = useState(() => sessionStorage.getItem(ACCOUNT_KEY) || '');
@@ -85,14 +85,56 @@ function Dashboard() {
   const [editingCourse, setEditingCourse] = useState(null);
   const [courseEditLoading, setCourseEditLoading] = useState(false);
   const [visiblePasswords, setVisiblePasswords] = useState({});
+  const [planningStudent, setPlanningStudent] = useState(null);
+  const [lessonPlan, setLessonPlan] = useState([]);
+  const [lessonPlanLoading, setLessonPlanLoading] = useState(false);
+  const [editingPlannedLesson, setEditingPlannedLesson] = useState(null);
+  const [lessonPlanSaving, setLessonPlanSaving] = useState(false);
+  const [planAdjustmentOpen, setPlanAdjustmentOpen] = useState(false);
+  const [planAdjustmentLoading, setPlanAdjustmentLoading] = useState(false);
+  const [selectedStudentIds, setSelectedStudentIds] = useState([]);
+  const [batchFrequencyOpen, setBatchFrequencyOpen] = useState(false);
+  const [batchFrequencyLoading, setBatchFrequencyLoading] = useState(false);
+  const [deletePreviewStudent, setDeletePreviewStudent] = useState(null);
+  const [deletePreview, setDeletePreview] = useState(null);
+  const [deletePreviewLoading, setDeletePreviewLoading] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [lessonPlanFilter, setLessonPlanFilter] = useState('all');
+  const [conversionStudent, setConversionStudent] = useState(null);
+  const [conversionLoading, setConversionLoading] = useState(false);
   const [loginForm] = Form.useForm();
   const [registerForm] = Form.useForm();
   const [editForm] = Form.useForm();
   const [courseEditForm] = Form.useForm();
+  const [lessonPlanForm] = Form.useForm();
+  const [planAdjustmentForm] = Form.useForm();
+  const [batchFrequencyForm] = Form.useForm();
+  const [deleteConfirmForm] = Form.useForm();
+  const [conversionForm] = Form.useForm();
   const registrationType = Form.useWatch('registrationType', registerForm) || 'trial';
   const releaseMode = Form.useWatch('releaseMode', registerForm) || 'weekday';
+  const planAction = Form.useWatch('action', planAdjustmentForm) || 'shift';
+  const planReleaseMode = Form.useWatch('releaseMode', planAdjustmentForm) || 'batch';
+  const planScope = Form.useWatch('scope', planAdjustmentForm) || 'future';
 
   const headers = useMemo(() => ({ Authorization: 'Bearer ' + token }), [token]);
+  const lessonPlanStats = useMemo(() => {
+    const completed = lessonPlan.filter((item) => item.complete).length;
+    const precompleted = lessonPlan.filter((item) => item.precomplete).length;
+    return {
+      total: lessonPlan.length,
+      completed,
+      unfinished: lessonPlan.length - completed,
+      precompleted,
+      percent: lessonPlan.length ? Math.round(completed / lessonPlan.length * 100) : 0,
+    };
+  }, [lessonPlan]);
+  const filteredLessonPlan = useMemo(() => lessonPlan.filter((item) => {
+    if (lessonPlanFilter === 'completed') return item.complete;
+    if (lessonPlanFilter === 'unfinished') return !item.complete;
+    if (lessonPlanFilter === 'preview-unfinished') return !item.precomplete;
+    return true;
+  }), [lessonPlan, lessonPlanFilter]);
 
   const login = async ({ username, password, environment: selectedEnvironment }) => {
     setLoginLoading(true);
@@ -302,19 +344,103 @@ function Dashboard() {
     }
   };
 
-  const deleteStudent = async (student) => {
+  const openDeletePreview = async (student) => {
+    setDeletePreviewStudent(student);
+    setDeletePreview(null);
+    setDeletePreviewLoading(true);
+    deleteConfirmForm.resetFields();
+    try {
+      const response = await fetch('/api/students/' + student.id + '/delete-preview', { headers, cache: 'no-store' });
+      const result = await readResponse(response);
+      setDeletePreview(result.data);
+    } catch (error) {
+      setDeletePreviewStudent(null);
+      message.error(error.message);
+    } finally {
+      setDeletePreviewLoading(false);
+    }
+  };
+
+  const deleteStudent = async () => {
+    const values = await deleteConfirmForm.validateFields();
+    const student = deletePreviewStudent;
+    setDeleteLoading(true);
     try {
       const response = await fetch('/api/students/' + student.id, {
         method: 'DELETE',
         headers: { ...headers, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ confirmName: student.name }),
+        body: JSON.stringify({ confirmName: values.confirmName }),
       });
       await readResponse(response);
       message.success('已删除并备份学员 ' + student.name);
+      setDeletePreviewStudent(null);
+      setDeletePreview(null);
+      setSelectedStudentIds((ids) => ids.filter((id) => id !== student.id));
       loadStudents(studentPagination.page);
     } catch (error) {
       message.error(error.message);
+    } finally {
+      setDeleteLoading(false);
     }
+  };
+
+  const submitBatchFrequency = async (values) => {
+    setBatchFrequencyLoading(true);
+    try {
+      const requestBatch = async (preview) => {
+        const response = await fetch('/api/students/batch-frequency', {
+          method: 'POST',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ studentIds: selectedStudentIds, batchSize: values.batchSize, preview }),
+        });
+        return readResponse(response);
+      };
+      const preview = (await requestBatch(true)).data;
+      modal.confirm({
+        title: '确认调整 ' + preview.studentCount + ' 位学员？',
+        content: (
+          <div>
+            <p>新的频率：每周放课 {preview.batchSize} 节</p>
+            <p>预计影响：{preview.affectedCourses} 节课程</p>
+            {preview.items.map((item) => <p key={item.studentId}>{item.studentName}：{item.affectedCourses} 节</p>)}
+          </div>
+        ),
+        okText: '确认执行',
+        cancelText: '返回修改',
+        onOk: async () => {
+          const result = (await requestBatch(false)).data;
+          message.success('已调整 ' + result.studentCount + ' 位学员，共 ' + result.affectedCourses + ' 节课程');
+          setBatchFrequencyOpen(false);
+          setSelectedStudentIds([]);
+          batchFrequencyForm.resetFields();
+          loadStudents(studentPagination.page);
+        },
+      });
+    } catch (error) {
+      message.error(error.message);
+    } finally {
+      setBatchFrequencyLoading(false);
+    }
+  };
+
+  const convertStudent = async (values) => {
+    setConversionLoading(true);
+    try {
+      const response = await fetch('/api/students/' + conversionStudent.id + '/convert', {
+        method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: values.mode,
+          startDate: values.startDate.format('YYYY-MM-DD'),
+          release: values.releaseMode === 'batch' ? { type: 'batch', batchSize: values.batchSize } : { type: 'weekday', weekdays: values.weekdays },
+          startCourse: values.mode === 'reassign' ? { group: values.startGroup, order: values.startOrder } : undefined,
+        }),
+      });
+      const result = await readResponse(response);
+      message.success(result.data.message + '，新增 ' + result.data.addedCourses + ' 节课程');
+      setConversionStudent(null);
+      conversionForm.resetFields();
+      loadStudents(studentPagination.page);
+    } catch (error) { message.error(error.message); } finally { setConversionLoading(false); }
   };
 
   const showPassword = async (student) => {
@@ -324,6 +450,113 @@ function Dashboard() {
       setVisiblePasswords((current) => ({ ...current, [student.id]: result.data.password }));
     } catch (error) {
       message.error(error.message);
+    }
+  };
+
+  const openLessonPlan = async (student) => {
+    setPlanningStudent(student);
+    setLessonPlanFilter('all');
+    setLessonPlanLoading(true);
+    try {
+      const response = await fetch('/api/students/' + student.id + '/lesson-plan', { headers });
+      const result = await readResponse(response);
+      setLessonPlan(result.data.items);
+    } catch (error) {
+      setPlanningStudent(null);
+      message.error(error.message);
+    } finally {
+      setLessonPlanLoading(false);
+    }
+  };
+
+  const savePlannedLesson = async () => {
+    const values = await lessonPlanForm.validateFields();
+    setLessonPlanSaving(true);
+    try {
+      const response = await fetch(
+        '/api/students/' + planningStudent.id + '/lesson-plan/' + editingPlannedLesson.lessonid,
+        {
+          method: 'PUT',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            starttime: values.startDate.startOf('day').unix(),
+            precomplete: values.precomplete,
+            complete: values.complete,
+          }),
+        }
+      );
+      await readResponse(response);
+      setEditingPlannedLesson(null);
+      message.success('课程计划已更新');
+      await openLessonPlan(planningStudent);
+      loadStudents(studentPagination.page);
+    } catch (error) {
+      message.error(error.message);
+    } finally {
+      setLessonPlanSaving(false);
+    }
+  };
+
+  const submitLessonPlanAdjustment = async (values, preview) => {
+    const isPause = values.action === 'pause';
+    const isShift = values.action === 'shift' || isPause;
+    const endpoint = isShift ? 'shift' : 'reschedule';
+    const pauseDays = isPause ? values.resumeDate.startOf('day').diff(values.pauseDate.startOf('day'), 'day') : null;
+    const common = {
+      scope: isPause || values.scope === 'fromDate' ? 'all' : values.scope,
+      fromtime: isPause
+        ? values.pauseDate.startOf('day').unix()
+        : values.scope === 'fromDate' ? values.effectiveDate.startOf('day').unix() : undefined,
+      preview,
+    };
+    const body = isShift
+      ? { ...common, days: isPause ? pauseDays : values.days }
+      : {
+          ...common,
+          starttime: values.startDate.startOf('day').unix(),
+          release: values.releaseMode === 'batch'
+            ? { type: 'batch', batchSize: values.batchSize }
+            : { type: 'weekday', weekdays: values.weekdays },
+        };
+    const response = await fetch('/api/students/' + planningStudent.id + '/lesson-plan/' + endpoint, {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return readResponse(response);
+  };
+
+  const adjustLessonPlan = async (values) => {
+    setPlanAdjustmentLoading(true);
+    try {
+      const preview = await submitLessonPlanAdjustment(values, true);
+      const data = preview.data;
+      if (!data.affectedCourses) {
+        message.info('当前条件下没有需要调整的课程');
+        return;
+      }
+      modal.confirm({
+        title: '确认调整 ' + data.affectedCourses + ' 节课程？',
+        content: (
+          <div>
+            <p>首节：{dayjs.unix(data.firstOldStarttime).format('YYYY-MM-DD')} → {dayjs.unix(data.firstNewStarttime).format('YYYY-MM-DD')}</p>
+            <p>末节：{dayjs.unix(data.lastOldStarttime).format('YYYY-MM-DD')} → {dayjs.unix(data.lastNewStarttime).format('YYYY-MM-DD')}</p>
+          </div>
+        ),
+        okText: '确认执行',
+        cancelText: '返回修改',
+        onOk: async () => {
+          const result = await submitLessonPlanAdjustment(values, false);
+          message.success('已调整 ' + result.data.affectedCourses + ' 节课程');
+          setPlanAdjustmentOpen(false);
+          await openLessonPlan(planningStudent);
+          loadStudents(studentPagination.page);
+        },
+      });
+    } catch (error) {
+      message.error(error.message);
+    } finally {
+      setPlanAdjustmentLoading(false);
     }
   };
 
@@ -397,7 +630,30 @@ function Dashboard() {
         return <div><Progress percent={percent} size="small" /><Text type="secondary">{row.completedLessons} / {row.totalLessons} 节</Text></div>;
       },
     },
-    { title: '注册码', dataIndex: 'code', render: (value) => <Text code>{value || '-'}</Text> },
+    {
+      title: '注册码',
+      dataIndex: 'code',
+      render: (value, row) => (
+        <Space size={4}>
+          <Text code>{value || '-'}</Text>
+          <Button
+            type="text"
+            size="small"
+            icon={<CopyOutlined />}
+            disabled={!value}
+            title="复制注册码"
+            onClick={async () => {
+              await navigator.clipboard.writeText(value);
+              message.success('已复制 ' + row.name + ' 的注册码');
+            }}
+          />
+          <Button type="text" icon={<BookOutlined />} title="试听课转正" onClick={() => {
+            conversionForm.setFieldsValue({ mode: 'continue', releaseMode: 'batch', batchSize: 2, startDate: dayjs(), weekdays: [] });
+            setConversionStudent(row);
+          }} />
+        </Space>
+      ),
+    },
     {
       title: '密码',
       key: 'password',
@@ -427,13 +683,10 @@ function Dashboard() {
         <Space size={2}>
           <Button
             type="text"
-            icon={<CopyOutlined />}
-            disabled={!row.code}
-            title="复制注册码"
-            onClick={async () => {
-              await navigator.clipboard.writeText(row.code);
-              message.success('已复制 ' + row.name + ' 的注册码');
-            }}
+            icon={<CalendarOutlined />}
+            disabled={row.isAdmin}
+            title={row.isAdmin ? '管理员账号没有课程计划' : '查看课程计划'}
+            onClick={() => openLessonPlan(row)}
           />
           <Button
             type="text"
@@ -450,18 +703,50 @@ function Dashboard() {
               });
             }}
           />
-          <Popconfirm
-            title={'删除学员 ' + row.name + '？'}
-            description="课程与学习记录将先备份，再从当前数据库删除。"
-            okText="确认删除"
-            cancelText="取消"
-            okButtonProps={{ danger: true }}
-            disabled={row.isCurrentUser}
-            onConfirm={() => deleteStudent(row)}
-          >
-            <Button type="text" danger icon={<DeleteOutlined />} disabled={row.isCurrentUser} title={row.isCurrentUser ? '不能删除当前账号' : '删除学员'} />
-          </Popconfirm>
+          <Button
+            type="text"
+            danger
+            icon={<DeleteOutlined />}
+            disabled={row.isCurrentUser || row.isAdmin}
+            title={row.isCurrentUser ? '不能删除当前账号' : row.isAdmin ? '不能删除管理员账号' : '删除学员'}
+            onClick={() => openDeletePreview(row)}
+          />
         </Space>
+      ),
+    },
+  ];
+
+  const lessonPlanColumns = [
+    {
+      title: '课程',
+      key: 'lesson',
+      render: (_, row) => (
+        <div>
+          <Text strong>{row.lessonname || '课程 #' + row.lessonid}</Text>
+          <br /><Text type="secondary">组 {row.classlevel || '-'} / 第 {row.lessonno || '-'} 课</Text>
+        </div>
+      ),
+    },
+    {
+      title: '开放日期',
+      dataIndex: 'starttime',
+      width: 140,
+      render: (value) => value ? dayjs.unix(value).format('YYYY-MM-DD') : '-',
+    },
+    { title: '预习', dataIndex: 'precomplete', width: 90, render: (value) => <Tag color={value ? 'green' : 'default'}>{value ? '已完成' : '未完成'}</Tag> },
+    { title: '课程', dataIndex: 'complete', width: 90, render: (value) => <Tag color={value ? 'green' : 'default'}>{value ? '已完成' : '未完成'}</Tag> },
+    {
+      title: '操作',
+      width: 90,
+      render: (_, row) => (
+        <Button type="link" onClick={() => {
+          setEditingPlannedLesson(row);
+          lessonPlanForm.setFieldsValue({
+            startDate: row.starttime ? dayjs.unix(row.starttime) : dayjs(),
+            precomplete: row.precomplete,
+            complete: row.complete,
+          });
+        }}>调整</Button>
       ),
     },
   ];
@@ -641,18 +926,27 @@ function Dashboard() {
               className="content-card"
               title="学员列表"
               extra={
-                <Input.Search
-                  allowClear
-                  placeholder="姓名、账号、手机号或注册码"
-                  value={studentKeyword}
-                  onChange={(event) => setStudentKeyword(event.target.value)}
-                  onSearch={(value) => {
-                    setStudentKeyword(value);
-                    loadStudents(1, value);
-                  }}
-                  loading={studentLoading}
-                  className="student-search"
-                />
+                <Space>
+                  <Button
+                    disabled={!selectedStudentIds.length}
+                    onClick={() => {
+                      batchFrequencyForm.setFieldsValue({ batchSize: 2 });
+                      setBatchFrequencyOpen(true);
+                    }}
+                  >批量调整频率（{selectedStudentIds.length}）</Button>
+                  <Input.Search
+                    allowClear
+                    placeholder="姓名、账号、手机号或注册码"
+                    value={studentKeyword}
+                    onChange={(event) => setStudentKeyword(event.target.value)}
+                    onSearch={(value) => {
+                      setStudentKeyword(value);
+                      loadStudents(1, value);
+                    }}
+                    loading={studentLoading}
+                    className="student-search"
+                  />
+                </Space>
               }
             >
               <Table
@@ -660,6 +954,12 @@ function Dashboard() {
                 columns={studentColumns}
                 dataSource={students}
                 loading={studentLoading}
+                rowSelection={{
+                  selectedRowKeys: selectedStudentIds,
+                  onChange: setSelectedStudentIds,
+                  getCheckboxProps: (row) => ({ disabled: row.isAdmin }),
+                }}
+                rowClassName={(row) => row.isCurrentUser || row.isAdmin ? 'lesson-pinned-row' : ''}
                 scroll={{ x: 900 }}
                 pagination={{
                   current: studentPagination.page,
@@ -671,6 +971,95 @@ function Dashboard() {
                 }}
               />
             </Card>
+            <Modal
+              title="批量调整课程频率"
+              open={batchFrequencyOpen}
+              footer={null}
+              onCancel={() => setBatchFrequencyOpen(false)}
+              destroyOnHidden
+            >
+              <Alert
+                type="info"
+                showIcon
+                message={'已选择 ' + selectedStudentIds.length + ' 位学员'}
+                description="从每位学员最近一次已放课批次开始，按新的每周节数重新排列后续课程；提交前会先显示影响范围。"
+                className="environment-alert"
+              />
+              <Form form={batchFrequencyForm} layout="vertical" onFinish={submitBatchFrequency} preserve={false}>
+                <Form.Item name="batchSize" label="每周放课节数" rules={[{ required: true, message: '请输入每周放课节数' }]}>
+                  <InputNumber min={1} precision={0} className="field-full" />
+                </Form.Item>
+                <div className="form-actions"><Button type="primary" htmlType="submit" loading={batchFrequencyLoading}>预览调整</Button></div>
+              </Form>
+            </Modal>
+            <Modal title={'试听课转正：' + (conversionStudent?.name || '')} open={Boolean(conversionStudent)} footer={null} onCancel={() => setConversionStudent(null)} destroyOnHidden>
+              <Alert type="info" showIcon message="保留试听学习记录" description="继续模式从试听课下一节开始；重新指定模式只重建未完成课程。" className="environment-alert" />
+              <Form form={conversionForm} layout="vertical" onFinish={convertStudent}>
+                <Form.Item name="mode" label="转正方式"><Segmented block options={[{ label: '从试听课继续', value: 'continue' }, { label: '重新指定课程计划', value: 'reassign' }]} /></Form.Item>
+                <Form.Item name="startDate" label="课程开始日期" rules={[{ required: true, message: '请选择开始日期' }]}><DatePicker className="field-full" /></Form.Item>
+                <Form.Item name="releaseMode" label="放课方式"><Segmented block options={[{ label: '每周批次', value: 'batch' }, { label: '指定星期', value: 'weekday' }]} /></Form.Item>
+                <Form.Item noStyle shouldUpdate={(prev, next) => prev.mode !== next.mode || prev.releaseMode !== next.releaseMode}>
+                  {({ getFieldValue }) => (<>
+                    {getFieldValue('mode') === 'reassign' && <Space><Form.Item name="startGroup" label="课程组" rules={[{ required: true }]}><InputNumber min={1} precision={0} /></Form.Item><Form.Item name="startOrder" label="课次" rules={[{ required: true }]}><InputNumber min={1} precision={0} /></Form.Item></Space>}
+                    {getFieldValue('releaseMode') === 'batch' ? <Form.Item name="batchSize" label="每周放课节数" rules={[{ required: true }]}><InputNumber min={1} precision={0} className="field-full" /></Form.Item> : <Form.Item name="weekdays" label="放课星期" rules={[{ required: true }]}><Checkbox.Group options={[{ label: '周一', value: 1 }, { label: '周二', value: 2 }, { label: '周三', value: 3 }, { label: '周四', value: 4 }, { label: '周五', value: 5 }, { label: '周六', value: 6 }, { label: '周日', value: 0 }]} /></Form.Item>}
+                  </>)}
+                </Form.Item>
+                <div className="form-actions"><Button type="primary" htmlType="submit" loading={conversionLoading}>确认转正</Button></div>
+              </Form>
+            </Modal>
+            <Modal
+              title={'删除学员 ' + (deletePreviewStudent?.name || '')}
+              open={Boolean(deletePreviewStudent)}
+              okText="确认删除并备份"
+              cancelText="取消"
+              okButtonProps={{ danger: true }}
+              confirmLoading={deleteLoading}
+              onOk={deleteStudent}
+              onCancel={() => { setDeletePreviewStudent(null); setDeletePreview(null); }}
+              destroyOnHidden
+            >
+              <Alert
+                type="warning"
+                showIcon
+                message="请核对完整影响范围"
+                description="删除前会备份学员、课程计划和学习记录；确认后学员将从当前数据库移除。"
+                className="environment-alert"
+              />
+              {deletePreviewLoading ? <Text>正在读取删除范围...</Text> : deletePreview && (
+                <>
+                  <Card size="small" className="environment-alert">
+                    <Space wrap>
+                      <Text>总课程：<strong>{deletePreview.stats.totalLessons}</strong></Text>
+                      <Text>未完成：<strong>{deletePreview.stats.unfinishedLessons}</strong></Text>
+                      <Text>学习记录：<strong>{deletePreview.stats.userview}</strong></Text>
+                      <Text>课程记录：<strong>{deletePreview.stats.userlesson}</strong></Text>
+                      <Text>成员路径：<strong>{deletePreview.stats.memberPaths}</strong></Text>
+                    </Space>
+                  </Card>
+                  <Table
+                    size="small"
+                    rowKey="group"
+                    pagination={false}
+                    dataSource={deletePreview.stats.groups}
+                    columns={[
+                      { title: '课程组', dataIndex: 'group' },
+                      { title: '课程数', dataIndex: 'total' },
+                      { title: '未完成', dataIndex: 'unfinished' },
+                    ]}
+                  />
+                  <Form form={deleteConfirmForm} layout="vertical" preserve={false}>
+                    <Form.Item
+                      name="confirmName"
+                      label={'输入学员姓名“' + deletePreviewStudent.name + '”确认'}
+                      rules={[
+                        { required: true, message: '请输入学员姓名' },
+                        { validator: (_, value) => value === deletePreviewStudent.name ? Promise.resolve() : Promise.reject(new Error('姓名不匹配')) },
+                      ]}
+                    ><Input /></Form.Item>
+                  </Form>
+                </>
+              )}
+            </Modal>
             <Modal
               title={editingStudent?.isCurrentUser ? '编辑当前账号' : '编辑学员'}
               open={Boolean(editingStudent)}
@@ -687,6 +1076,188 @@ function Dashboard() {
                 <Form.Item name="phone" label="手机号"><Input /></Form.Item>
                 <Form.Item name="email" label="邮箱" rules={[{ type: 'email', message: '邮箱格式不正确' }]}><Input /></Form.Item>
                 <Form.Item name="code" label="注册码" rules={[{ required: true, message: '请输入注册码' }]}><Input /></Form.Item>
+              </Form>
+            </Modal>
+            <Modal
+              title={(planningStudent?.name || '') + '的课程计划'}
+              open={Boolean(planningStudent)}
+              footer={<Button type="primary" onClick={() => {
+                planAdjustmentForm.setFieldsValue({
+                  action: 'shift',
+                  scope: 'future',
+                  effectiveDate: dayjs(),
+                  days: 7,
+                  pauseDate: dayjs(),
+                  resumeDate: dayjs().add(7, 'day'),
+                  releaseMode: 'batch',
+                  batchSize: 2,
+                  weekdays: [],
+                  startDate: dayjs(),
+                });
+                setPlanAdjustmentOpen(true);
+              }}>调整课程计划</Button>}
+              width={960}
+              onCancel={() => {
+                setPlanningStudent(null);
+                setLessonPlan([]);
+              }}
+              destroyOnHidden
+            >
+              {lessonPlan.some(item => item.pinned) && (
+                <Alert
+                  type="info"
+                  showIcon
+                  message="近期课程已置顶"
+                  description="蓝色课程包含未来 15 天即将开放的课程，以及最近一次已经开放的一周或一批课程。"
+                  className="environment-alert"
+                />
+              )}
+              <Card size="small" className="environment-alert">
+                <Space wrap>
+                  <Text>总课程：<strong>{lessonPlanStats.total}</strong></Text>
+                  <Text>已完成：<strong>{lessonPlanStats.completed}</strong></Text>
+                  <Text>未完成：<strong>{lessonPlanStats.unfinished}</strong></Text>
+                  <Text>已完成预习：<strong>{lessonPlanStats.precompleted}</strong></Text>
+                  <Progress percent={lessonPlanStats.percent} size="small" style={{ width: 180 }} />
+                  <Segmented
+                    value={lessonPlanFilter}
+                    onChange={setLessonPlanFilter}
+                    options={[
+                      { label: '全部', value: 'all' },
+                      { label: '未完成', value: 'unfinished' },
+                      { label: '已完成', value: 'completed' },
+                      { label: '预习未完成', value: 'preview-unfinished' },
+                    ]}
+                  />
+                </Space>
+              </Card>
+              <Table
+                rowKey="id_lessonid"
+                columns={lessonPlanColumns}
+                dataSource={filteredLessonPlan}
+                loading={lessonPlanLoading}
+                rowClassName={(row) => row.pinned ? 'lesson-pinned-row' : ''}
+                pagination={{ pageSize: 10, showSizeChanger: false }}
+                locale={{ emptyText: '该学员暂无课程计划' }}
+              />
+            </Modal>
+            <Modal
+              title="调整课程计划"
+              open={planAdjustmentOpen}
+              footer={null}
+              onCancel={() => setPlanAdjustmentOpen(false)}
+              destroyOnHidden
+            >
+              <Alert
+                type="warning"
+                showIcon
+                message="批量调整会修改所选范围内所有课程的开放时间"
+                description="默认只调整尚未开放的课程；选择全部课程时，请先确认历史课程也需要重排。"
+                className="environment-alert"
+              />
+              <Form
+                form={planAdjustmentForm}
+                layout="vertical"
+                onFinish={adjustLessonPlan}
+                preserve={false}
+              >
+                <Form.Item name="action" label="调整方式">
+                  <Segmented block options={[
+                    { label: '整体顺延 / 提前', value: 'shift' },
+                    { label: '停课 / 复课', value: 'pause' },
+                    { label: '重新放课', value: 'reschedule' },
+                  ]} />
+                </Form.Item>
+                {planAction !== 'pause' && (
+                  <Form.Item name="scope" label="调整范围">
+                    <Select options={[
+                      { label: '仅尚未开放的课程', value: 'future' },
+                      { label: '从指定日期起', value: 'fromDate' },
+                      { label: '全部课程', value: 'all' },
+                    ]} />
+                  </Form.Item>
+                )}
+                {planAction !== 'pause' && planScope === 'fromDate' && (
+                  <Form.Item name="effectiveDate" label="生效日期" rules={[{ required: true, message: '请选择生效日期' }]}>
+                    <DatePicker className="field-full" />
+                  </Form.Item>
+                )}
+                {planAction === 'pause' ? (
+                  <>
+                    <Form.Item name="pauseDate" label="停课开始日期" rules={[{ required: true, message: '请选择停课开始日期' }]}>
+                      <DatePicker className="field-full" />
+                    </Form.Item>
+                    <Form.Item
+                      name="resumeDate"
+                      label="复课日期"
+                      dependencies={["pauseDate"]}
+                      rules={[
+                        { required: true, message: '请选择复课日期' },
+                        ({ getFieldValue }) => ({
+                          validator(_, value) {
+                            const pauseDate = getFieldValue('pauseDate');
+                            if (!value || !pauseDate || value.startOf('day').isAfter(pauseDate.startOf('day'))) return Promise.resolve();
+                            return Promise.reject(new Error('复课日期必须晚于停课开始日期'));
+                          },
+                        }),
+                      ]}
+                      extra="从停课开始日及之后的课程，统一顺延到复课日期。"
+                    >
+                      <DatePicker className="field-full" />
+                    </Form.Item>
+                  </>
+                ) : planAction === 'shift' ? (
+                  <Form.Item
+                    name="days"
+                    label="调整天数"
+                    rules={[{ required: true, message: '请输入调整天数' }]}
+                    extra="正数表示顺延，负数表示提前。例如 7 表示顺延一周，-2 表示提前两天。"
+                  >
+                    <InputNumber precision={0} className="field-full" />
+                  </Form.Item>
+                ) : (
+                  <>
+                    <Form.Item name="startDate" label="重新放课开始日期" rules={[{ required: true, message: '请选择开始日期' }]}>
+                      <DatePicker className="field-full" />
+                    </Form.Item>
+                    <Form.Item name="releaseMode" label="放课模式">
+                      <Segmented block options={[
+                        { label: '每周批次', value: 'batch' },
+                        { label: '指定星期', value: 'weekday' },
+                      ]} />
+                    </Form.Item>
+                    {planReleaseMode === 'batch' ? (
+                      <Form.Item name="batchSize" label="每周放课节数" rules={[{ required: true, message: '请输入每周放课节数' }]}>
+                        <InputNumber min={1} precision={0} className="field-full" />
+                      </Form.Item>
+                    ) : (
+                      <Form.Item name="weekdays" label="放课星期" rules={[{ required: true, message: '请至少选择一个星期' }]}>
+                        <Checkbox.Group options={[
+                          { label: '周一', value: 1 }, { label: '周二', value: 2 }, { label: '周三', value: 3 },
+                          { label: '周四', value: 4 }, { label: '周五', value: 5 }, { label: '周六', value: 6 }, { label: '周日', value: 0 },
+                        ]} />
+                      </Form.Item>
+                    )}
+                  </>
+                )}
+                <div className="form-actions"><Button type="primary" htmlType="submit" loading={planAdjustmentLoading}>确认调整</Button></div>
+              </Form>
+            </Modal>
+            <Modal
+              title="调整课程计划"
+              open={Boolean(editingPlannedLesson)}
+              okText="保存"
+              cancelText="取消"
+              confirmLoading={lessonPlanSaving}
+              onOk={savePlannedLesson}
+              onCancel={() => setEditingPlannedLesson(null)}
+              destroyOnHidden
+            >
+              <Form form={lessonPlanForm} layout="vertical" preserve={false}>
+                <Form.Item label="课程"><Input value={editingPlannedLesson?.lessonname || ''} disabled /></Form.Item>
+                <Form.Item name="startDate" label="开放日期" rules={[{ required: true, message: '请选择开放日期' }]}><DatePicker className="field-full" /></Form.Item>
+                <Form.Item name="precomplete" valuePropName="checked"><Checkbox>预习已完成</Checkbox></Form.Item>
+                <Form.Item name="complete" valuePropName="checked"><Checkbox>课程已完成</Checkbox></Form.Item>
               </Form>
             </Modal>
             </>
