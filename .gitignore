@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+node_modules/
+*.log
+custom/
+template/*.xlsx
+课件英语排序_ver06.xlsx
+static/
+*.swp
