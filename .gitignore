@@ -14,3 +14,4 @@ template/*.xlsx
 课件英语排序_ver06.xlsx
 static/
 *.swp
+.vscode/
