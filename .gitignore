@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+node_modules/
+web/node_modules/
+config.json
+config.empty.json
+*.pem
+*.key
+*github-known-hosts
+*.log
+custom/
+template/*.xlsx
+课件英语排序_ver06.xlsx
+static/
+*.swp
+.vscode/

@@ -1,0 +1,27 @@
+{
+  "mysql": {
+    "host": "your_mysql_host",
+    "port": 3306,
+    "user": "your_username",
+    "password": "your_password",
+    "database": "your_database_name"
+  },
+  "COS": {
+    "SecretId": "your_cos_secret_id",
+    "SecretKey": "your_cos_secret_key",
+    "Bucket": "your_bucket_name",
+    "Region": "your_region_code"
+  },
+  "secretKey": "replace_with_random_jwt_secret",
+  "limitDay": 15,
+  "formPath": "path/to/your/registration_excel.xlsx",
+  "syncFormPath": "path/to/your/sync_excel.xlsx",
+  "blockLessonId": [
+    1001,
+    1002
+  ],
+  "publicLessonId": [
+    2001,
+    2002
+  ]
+}
