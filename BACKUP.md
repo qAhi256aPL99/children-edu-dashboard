@@ -1,0 +1,18 @@
+# Backup and recovery
+
+The dashboard code and blank templates are reproducible from Git. The private operational inputs are not.
+
+## What must be backed up
+
+- `.env` values as a password-manager entry, never as a repository file.
+- Reviewed files under the ignored `custom/` directory, including registration, student, rename, and administrative workbooks.
+- A small operation record for each mutating command: command name, input workbook SHA-256, target environment, start/end time, result, and associated database backup identifier.
+
+## Schedule and recovery
+
+- Copy a workbook before and after every administrative batch. Deduplicate by SHA-256.
+- Save environment changes immediately in the password manager.
+- Before restoring or rerunning a workbook, parse it read-only, confirm its hash and intended environment, and ensure a current Server database backup exists.
+- Build `web/` from Git; do not back up `node_modules` or generated `public/` assets.
+
+Dashboard scripts can mutate MySQL and object storage. A workbook backup does not replace the Server database backup or COS object versioning.
