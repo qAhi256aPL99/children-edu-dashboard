@@ -1,6 +1,6 @@
 const mysql = require('mysql2/promise')
 const _ = require('lodash')
-const xlsx = require('xlsx')
+const { readSheet } = require('read-excel-file/node')
 const path = require('path')
 
 const genEnCode = (length, hasNum, hasChar, hasSymbol, caseSense, lowerCase) => {
@@ -40,12 +40,9 @@ const genEnCode = (length, hasNum, hasChar, hasSymbol, caseSense, lowerCase) => 
     return m
 }
 
-const excel = xlsx.readFile(path.resolve('custom/kids.xlsx'))
-// const excel = xlsx.readFile(path.resolve('dashboard/custom/admin.xlsx'))
-const sheetName = excel.SheetNames[0];
-const sheet_json = xlsx.utils.sheet_to_json(excel.Sheets[sheetName])
-
 const register = async () => {
+    const [headers, ...rows] = await readSheet(path.resolve('custom/kids.xlsx'))
+    const sheet_json = rows.map(row => Object.fromEntries(headers.map((header, index) => [header, row[index]])))
     const pool = mysql.createPool({
         host: process.env.DB_HOST || '127.0.0.1',
         port: Number(process.env.DB_PORT || 3306),

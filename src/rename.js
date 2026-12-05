@@ -1,7 +1,7 @@
 import fs from 'fs'
 import mysql from 'mysql2/promise'
 import _ from 'lodash'
-import xlsx from 'xlsx'
+import readExcelFile from 'read-excel-file/node'
 import path from 'path'
 
 const db = mysql.createPool({
@@ -12,7 +12,8 @@ const db = mysql.createPool({
     database: process.env.DB_NAME || 'compass_kids'
 })
 
-const excel = xlsx.readFile(path.resolve('课件英语排序_ver06.xlsx'))
+const workbookPath = path.resolve('课件英语排序_ver06.xlsx')
+const sheets = await readExcelFile(workbookPath)
 
 const pattern = (title) => {
     let p1, p2, p3
@@ -26,9 +27,9 @@ const pattern = (title) => {
 
 let single_array = (await db.query('SELECT * FROM compass_kids.vapp_lesson_getendlessonlist;'))[0]
 
-for (let classlevel = 1; classlevel <= excel.SheetNames.length; classlevel++) {
-    const sheetName = excel.SheetNames[classlevel - 1];
-    const sheet_json = xlsx.utils.sheet_to_json(excel.Sheets[sheetName])
+for (let classlevel = 1; classlevel <= sheets.length; classlevel++) {
+    const [headers, ...rows] = sheets[classlevel - 1].data
+    const sheet_json = rows.map(row => Object.fromEntries(headers.map((header, index) => [header, row[index]])))
 
     // const json = (await db.query('SELECT * FROM compass_kids.vapp_lesson_getendlessonlist where lessonname like "K3%" order by classlevel+0,lessonno+0;'))[0]
     for (const item of sheet_json) {
