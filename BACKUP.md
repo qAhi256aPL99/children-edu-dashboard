@@ -16,3 +16,7 @@ The dashboard code and blank templates are reproducible from Git. The private op
 - Build `web/` from Git; do not back up `node_modules` or generated `public/` assets.
 
 Dashboard scripts can mutate MySQL and object storage. A workbook backup does not replace the Server database backup or COS object versioning.
+
+## Automation interface
+
+Create a new snapshot with `node ops/backup/export.js --output <new-directory> --custom-dir <private-workbooks> --env-file <private-env>`. Both private inputs are optional so an environment with no operational data can still produce a valid empty-state manifest. Validate it with `node ops/backup/verify.js --input <snapshot>` before encryption or upload. The exporter refuses to reuse an existing output directory.
