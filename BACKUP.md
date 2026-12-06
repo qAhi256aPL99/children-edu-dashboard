@@ -19,6 +19,8 @@ Dashboard scripts can mutate MySQL and object storage. A workbook backup does no
 
 ## Automation interface
 
+For legacy deployments using JSON configuration, pass `--config <private-config.json>`; it is collected as `payload/config.json`. The coordinator accepts the corresponding `COMPASS_KIDS_DASHBOARD_CONFIG` path.
+
 Create a new snapshot with `node ops/backup/export.js --output <new-directory> --custom-dir <private-workbooks> --env-file <private-env>`. Both private inputs are optional so an environment with no operational data can still produce a valid empty-state manifest. Validate it with `node ops/backup/verify.js --input <snapshot>` before encryption or upload. The exporter refuses to reuse an existing output directory.
 
 `node ops/backup/restore.js --input <snapshot> --output <new-directory>` performs verification and restores files only into a new isolated directory. It never executes a workbook or writes to MySQL/COS.
