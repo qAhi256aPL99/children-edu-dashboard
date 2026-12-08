@@ -1,5 +1,7 @@
 # Compass Kids Dashboard Tools
 
+历史来源、功能演进、整合基线与来源对应见 [HISTORY.md](HISTORY.md)；机器可读关系见 [history/lineage.json](history/lineage.json)。
+
 Standalone administrative scripts extracted from the Compass Kids service
 repository. These scripts are intentionally distributed without production
 credentials, customer spreadsheets, certificates, or other private data.

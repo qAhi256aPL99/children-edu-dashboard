@@ -1,0 +1,360 @@
+{
+  "schema_version": 2,
+  "record_family": "CK-HISTORY-20261208-01",
+  "revision": 2,
+  "project_id": "CK-DASHBOARD",
+  "content_baseline": "34447b0b231190410424d287974cce13f1fae8d8",
+  "completion": {
+    "functional_reconstruction": "complete-with-documented-exclusions",
+    "baseline_audit": "locally-verified",
+    "this_revision": "bidirectional-documentation",
+    "publication": "no-confirmed-receipt",
+    "physical_integrity": "not-proved-at-integration-time",
+    "real_restore": "not-certified"
+  },
+  "sources": [
+    {
+      "source_unit_id": "CK-SRC-003",
+      "source_label": "children-edu-api",
+      "handling": "API/Server 与内部 dashboard 已按共仓目录分别整理到 Server、Dashboard；真实配置、用户数据和私人工作簿留在私有原件，适用代码与公开模板按审计进入成果。2026-12-08 只读核对 mini-program 当前为空目录，不含可提取项目文件；它不作为小程序成果贡献来源。旧索引中 CK-MINI 的关联已更正，不能把空目录视为新增项目或未完成的重建任务。",
+      "git_version_at_later_capture": {
+        "head": "158e729791a67500ba0248c156b61fbf29624030",
+        "ref_tips": [
+          "158e729791a67500ba0248c156b61fbf29624030"
+        ],
+        "status_entry_count": 2,
+        "captured_on": "2026-12-08",
+        "scope": "Post-reconstruction metadata; not integration-time seal. HEAD excludes ignored/uncommitted files; status includes later sidecars."
+      },
+      "directory_version": {
+        "sha256": "d23093bc0ea3d0b52e974f6b88bf817578d88e9c5d622a078d01ade6cc1331b5",
+        "algorithm": "sha256(sorted relative-path TAB size TAB file-sha256); metadata sidecars excluded",
+        "readable_files": 59,
+        "bytes": 140662,
+        "unreadable_files": 0,
+        "captured_on": "2026-12-07",
+        "scope": "Later capture; cannot retrospectively prove complete physical source at integration time."
+      },
+      "relationship": "reachable-history-and-recorded-disposition",
+      "exact_history_matches": [],
+      "stage_matches": [],
+      "stage_confidence": "not-applicable",
+      "limitation": "Shared ancestors do not prove unique source ownership or entire working-tree inclusion. No match is not proof of no contribution; see recorded disposition.",
+      "original_preservation": "private frozen archive; source content not distributed here"
+    },
+    {
+      "source_unit_id": "CK-SRC-004",
+      "source_label": "children-edu-dashboard",
+      "handling": "旧 React 面板源码及历史已纳入 Dashboard 重建，历史原型与后续面板按开发顺序保留。公开成果包含适用工程、管理脚本和公开模板；真实 custom 工作簿与运行配置私有保留。合入、替代与排除按 Dashboard 处置表和审计完成，不意味着旧文件与最终树逐个相同。",
+      "git_version_at_later_capture": {
+        "head": null,
+        "ref_tips": [],
+        "status_entry_count": null,
+        "captured_on": "2026-12-08",
+        "scope": "Post-reconstruction metadata; not integration-time seal. HEAD excludes ignored/uncommitted files; status includes later sidecars."
+      },
+      "directory_version": {
+        "sha256": "0f5187298a6cc3dd951e31db7bae696645f2603507b6c9c48600b58a79a13163",
+        "algorithm": "sha256(sorted relative-path TAB size TAB file-sha256); metadata sidecars excluded",
+        "readable_files": 20,
+        "bytes": 784595,
+        "unreadable_files": 0,
+        "captured_on": "2026-12-07",
+        "scope": "Later capture; cannot retrospectively prove complete physical source at integration time."
+      },
+      "relationship": "same-family-prototype-per-provenance-D-001",
+      "exact_history_matches": [],
+      "stage_matches": [
+        "7e8718c908878576dd4abebf7f278b3b8503c009"
+      ],
+      "stage_confidence": "medium: functional/provenance stage, not exclusive byte origin",
+      "limitation": "Shared ancestors do not prove unique source ownership or entire working-tree inclusion. No match is not proof of no contribution; see recorded disposition.",
+      "original_preservation": "private frozen archive; source content not distributed here"
+    },
+    {
+      "source_unit_id": "CK-SRC-006",
+      "source_label": "compass-kids-server",
+      "handling": "server、worm 与内嵌 dashboard 的可识别功能历史已分别整理到 Server、Worm、Dashboard（面板来源依据 provenance/D-002.json 的 archive-server/dashboard）；根级材料按用途判断，不整仓归入任一子项目。旧配置、证书、数据及日志私有保留或按审计排除。物理目录捕获中有 9 个不可读项，目录指纹不证明这些文件可读取；这不改变已完成的功能历史覆盖结论，也不能用来宣布原件已完整备份。",
+      "git_version_at_later_capture": {
+        "head": "c9daec33c2c433a287e24ddc5662527f6925c7dd",
+        "ref_tips": [
+          "956a449de55063f9eaca29fffc805942b66794dd",
+          "c9daec33c2c433a287e24ddc5662527f6925c7dd"
+        ],
+        "status_entry_count": 7,
+        "captured_on": "2026-12-08",
+        "scope": "Post-reconstruction metadata; not integration-time seal. HEAD excludes ignored/uncommitted files; status includes later sidecars."
+      },
+      "directory_version": {
+        "sha256": "a45df1c4962a22ef0d6f2ef95c17fc6dae0bee28300e357ba5c69da97643d4ea",
+        "algorithm": "sha256(sorted relative-path TAB size TAB file-sha256); metadata sidecars excluded",
+        "readable_files": 6613,
+        "bytes": 72729078,
+        "unreadable_files": 9,
+        "captured_on": "2026-12-07",
+        "scope": "Later capture; cannot retrospectively prove complete physical source at integration time."
+      },
+      "relationship": "reachable-history-and-recorded-disposition",
+      "exact_history_matches": [
+        {
+          "result_commit": "90a2380936a9b6b0c147e6460378a1a6ec70dd1d",
+          "source_commits": [
+            "7891acf8d3f560d6eb508175015be04ee2f10a88"
+          ],
+          "basis": "commit trailer and reachable source Git history; nonexclusive",
+          "confidence": "high-for-history-membership-only"
+        },
+        {
+          "result_commit": "f60ac4333c92843499799fc6a4cd4a32654b1ec5",
+          "source_commits": [
+            "7891acf8d3f560d6eb508175015be04ee2f10a88"
+          ],
+          "basis": "commit trailer and reachable source Git history; nonexclusive",
+          "confidence": "high-for-history-membership-only"
+        },
+        {
+          "result_commit": "e54a54392fdfe01eaf81fbcf5ad3f204688f6710",
+          "source_commits": [
+            "7891acf8d3f560d6eb508175015be04ee2f10a88"
+          ],
+          "basis": "commit trailer and reachable source Git history; nonexclusive",
+          "confidence": "high-for-history-membership-only"
+        },
+        {
+          "result_commit": "6e404f7b687b33fbf05c744e6b18c4f980468663",
+          "source_commits": [
+            "feeff5a0d295d334134bf1e201527b1a5529fa75",
+            "9392f83e8527339dff219947ff7fa475cb71415e"
+          ],
+          "basis": "commit trailer and reachable source Git history; nonexclusive",
+          "confidence": "high-for-history-membership-only"
+        }
+      ],
+      "stage_matches": [],
+      "stage_confidence": "not-applicable",
+      "limitation": "Shared ancestors do not prove unique source ownership or entire working-tree inclusion. No match is not proof of no contribution; see recorded disposition.",
+      "original_preservation": "private frozen archive; source content not distributed here"
+    },
+    {
+      "source_unit_id": "CK-SRC-009",
+      "source_label": "private-projects/children-edu-api",
+      "handling": "本私有 API 副本按用途完成整理：API/Server 主体归 Server；内部 dashboard 的管理脚本和模板归 Dashboard，见 source-mapping.csv 的 private-api/dashboard 项。真实配置和私人工作簿保留于原件，不公开。旁边同名 bundle 是本来源的原始历史封装，不是新的成果或完整工作树备份；其原始 HEAD 见 bundle 旁说明。",
+      "git_version_at_later_capture": {
+        "head": "158e729791a67500ba0248c156b61fbf29624030",
+        "ref_tips": [
+          "158e729791a67500ba0248c156b61fbf29624030"
+        ],
+        "status_entry_count": 1,
+        "captured_on": "2026-12-08",
+        "scope": "Post-reconstruction metadata; not integration-time seal. HEAD excludes ignored/uncommitted files; status includes later sidecars."
+      },
+      "directory_version": {
+        "sha256": "6af73f178299c5da417f1bb4a49daaa0bd4de1591554640773aea19e357d0539",
+        "algorithm": "sha256(sorted relative-path TAB size TAB file-sha256); metadata sidecars excluded",
+        "readable_files": 40,
+        "bytes": 147759,
+        "unreadable_files": 0,
+        "captured_on": "2026-12-07",
+        "scope": "Later capture; cannot retrospectively prove complete physical source at integration time."
+      },
+      "relationship": "reachable-history-and-recorded-disposition",
+      "exact_history_matches": [],
+      "stage_matches": [],
+      "stage_confidence": "not-applicable",
+      "limitation": "Shared ancestors do not prove unique source ownership or entire working-tree inclusion. No match is not proof of no contribution; see recorded disposition.",
+      "original_preservation": "private frozen archive; source content not distributed here"
+    },
+    {
+      "source_unit_id": "CK-SRC-010",
+      "source_label": "private-projects/children-edu-dashboard",
+      "handling": "私有 React Dashboard 快照已纳入早期面板功能历史，与归档 React 来源一起重建；依据为 provenance/D-001.json 的 archive-dashboard/private-dashboard 记录及面板审计。真实配置和私人资料不进入公开历史。旁边同名 bundle 属于同一原始来源，不是另一套待整合项目；它只封装 Git 历史，不包含完整工作树。",
+      "git_version_at_later_capture": {
+        "head": "d29394103a098651340227d162426f9e38faf5ea",
+        "ref_tips": [
+          "d29394103a098651340227d162426f9e38faf5ea"
+        ],
+        "status_entry_count": 1,
+        "captured_on": "2026-12-08",
+        "scope": "Post-reconstruction metadata; not integration-time seal. HEAD excludes ignored/uncommitted files; status includes later sidecars."
+      },
+      "directory_version": {
+        "sha256": "ee4cd72ecf5e58e8a5e68d925dd5c614bbd2d2ec4416d30f4d195ac5efc5dd17",
+        "algorithm": "sha256(sorted relative-path TAB size TAB file-sha256); metadata sidecars excluded",
+        "readable_files": 34,
+        "bytes": 49517,
+        "unreadable_files": 0,
+        "captured_on": "2026-12-07",
+        "scope": "Later capture; cannot retrospectively prove complete physical source at integration time."
+      },
+      "relationship": "same-family-prototype-per-provenance-D-001",
+      "exact_history_matches": [
+        {
+          "result_commit": "a7ab99f3c44b9c63c47a507b81e6db733aa50daa",
+          "source_commits": [
+            "d29394103a098651340227d162426f9e38faf5ea"
+          ],
+          "basis": "commit trailer and reachable source Git history; nonexclusive",
+          "confidence": "high-for-history-membership-only"
+        }
+      ],
+      "stage_matches": [
+        "7e8718c908878576dd4abebf7f278b3b8503c009"
+      ],
+      "stage_confidence": "medium: functional/provenance stage, not exclusive byte origin",
+      "limitation": "Shared ancestors do not prove unique source ownership or entire working-tree inclusion. No match is not proof of no contribution; see recorded disposition.",
+      "original_preservation": "private frozen archive; source content not distributed here"
+    }
+  ],
+  "content_timeline": [
+    {
+      "ordinal": 1,
+      "commit": "90a2380936a9b6b0c147e6460378a1a6ec70dd1d",
+      "subject": "feat(dashboard): import student registrations from workbooks",
+      "source_evidence": "Reconstructed-From: 7891acf8; sanitized descendant src/register.js\n\nReconstruction-Kind: original-split-sanitized\n\nConfidence: high"
+    },
+    {
+      "ordinal": 2,
+      "commit": "f60ac4333c92843499799fc6a4cd4a32654b1ec5",
+      "subject": "feat(dashboard): delete orphaned object-storage resources",
+      "source_evidence": "Reconstructed-From: 7891acf8; sanitized descendant src/deleteResourceFiles.js\n\nReconstruction-Kind: original-split-sanitized\n\nConfidence: high"
+    },
+    {
+      "ordinal": 3,
+      "commit": "e54a54392fdfe01eaf81fbcf5ad3f204688f6710",
+      "subject": "feat(dashboard): rename and reorder lesson records",
+      "source_evidence": "Reconstructed-From: 7891acf8; sanitized descendant src/rename.js\n\nReconstruction-Kind: original-split-sanitized\n\nConfidence: high"
+    },
+    {
+      "ordinal": 4,
+      "commit": "104581937b5f7c42f372409f10cd48aab0891c5d",
+      "subject": "feat(dashboard): import prereview video resources",
+      "source_evidence": "Reconstructed-From: historical temp.js; sanitized descendant src/importPrereviewVideos.js\n\nReconstruction-Kind: inferred-functional\n\nConfidence: medium"
+    },
+    {
+      "ordinal": 5,
+      "commit": "6e404f7b687b33fbf05c744e6b18c4f980468663",
+      "subject": "feat(dashboard): add workbook templates for imports",
+      "source_evidence": "Reconstructed-From: feeff5a0..9392f83; readable header-only templates\n\nReconstruction-Kind: original-grouped-sanitized\n\nConfidence: high"
+    },
+    {
+      "ordinal": 6,
+      "commit": "7e8718c908878576dd4abebf7f278b3b8503c009",
+      "subject": "feat(dashboard): prototype React user management",
+      "source_evidence": "Reconstructed-From: uncommitted children-edu-dashboard snapshot dated 2024-09-18..19\n\nReconstruction-Kind: inferred-functional-snapshot\n\nConfidence: high"
+    },
+    {
+      "ordinal": 7,
+      "commit": "26a271c255891207ff4cef9e18c86e262b542ab0",
+      "subject": "chore(dashboard): add shared utilities and config sanitization",
+      "source_evidence": "Reconstructed-From: local working tree timestamps\n\nReconstruction-Kind: inferred-functional-snapshot\n\nConfidence: high"
+    },
+    {
+      "ordinal": 8,
+      "commit": "cd71fd5da3d519990e1816c893d008bf6e47bcb2",
+      "subject": "feat(dashboard): synchronize course metadata from workbooks",
+      "source_evidence": "Reconstructed-From: local working tree timestamp\n\nReconstruction-Kind: inferred-functional-snapshot\n\nConfidence: high"
+    },
+    {
+      "ordinal": 9,
+      "commit": "782547c47c5550eae212ad3f3c24e88c606d394d",
+      "subject": "feat(dashboard): clean database-linked object-storage files",
+      "source_evidence": "Reconstructed-From: local working tree timestamp\n\nReconstruction-Kind: inferred-functional-snapshot\n\nConfidence: high"
+    },
+    {
+      "ordinal": 10,
+      "commit": "0d344bc968f535730d4d430602b09d9d48d6c71e",
+      "subject": "feat(dashboard): preview, back up, and delete student records",
+      "source_evidence": "Reconstructed-From: local working tree timestamp\n\nReconstruction-Kind: inferred-functional-snapshot\n\nConfidence: high"
+    },
+    {
+      "ordinal": 11,
+      "commit": "e5be85768441480980901fb28eab93be4b25d751",
+      "subject": "feat(dashboard): establish the authenticated web management panel",
+      "source_evidence": "Reconstructed-From: 2512c7f9840449f9c7bf01e8269b19c6ed925516:dashboard/web and dashboard/public\n\nReconstruction-Kind: path-filtered-original\n\nConfidence: high"
+    },
+    {
+      "ordinal": 12,
+      "commit": "9818e350babb915aeddf6f91812f40f330f2647c",
+      "subject": "feat(dashboard): support flexible student registration plans",
+      "source_evidence": "Reconstructed-From: local working tree timestamp\n\nReconstruction-Kind: inferred-functional-snapshot\n\nConfidence: high"
+    },
+    {
+      "ordinal": 13,
+      "commit": "cf1943d0cb1da8e65e7a7b1bc94c7ddc7b9fccaa",
+      "subject": "feat(dashboard): reschedule student course plans",
+      "source_evidence": "Reconstructed-From: local working tree timestamp\n\nReconstruction-Kind: inferred-functional-snapshot\n\nConfidence: high"
+    },
+    {
+      "ordinal": 14,
+      "commit": "f230ec836297bd9aea2f60012437deb74917befe",
+      "subject": "feat(dashboard): adjust lesson release batches",
+      "source_evidence": "Reconstructed-From: local working tree timestamp\n\nReconstruction-Kind: inferred-functional-snapshot\n\nConfidence: high"
+    },
+    {
+      "ordinal": 15,
+      "commit": "848bd38ec9911ef86b99b22aef8faddee4583bb1",
+      "subject": "feat(dashboard): convert trial students to long-term courses",
+      "source_evidence": "Reconstructed-From: local working tree timestamp\n\nReconstruction-Kind: inferred-functional-snapshot\n\nConfidence: high"
+    },
+    {
+      "ordinal": 16,
+      "commit": "ffdddf90d83ad8e6379ed73fa42e03cee00de3aa",
+      "subject": "feat(dashboard): add advanced student and lesson-plan operations",
+      "source_evidence": "Reconstructed-From: final App.jsx timestamp; coursePlan, adjustBatch, studentConversion dependency sequence\n\nReconstruction-Kind: inferred-functional\n\nConfidence: medium"
+    },
+    {
+      "ordinal": 17,
+      "commit": "5057ce1ada8acc86f09c6f2d52176a5a5b9c0bfb",
+      "subject": "build(dashboard): publish the current administration panel assets",
+      "source_evidence": "Reconstructed-From: b8b9c2a8859b4ad1f985c6ac1e902b0e8667230e\n\nReconstruction-Kind: path-preserved-original\n\nConfidence: high"
+    },
+    {
+      "ordinal": 18,
+      "commit": "a7ab99f3c44b9c63c47a507b81e6db733aa50daa",
+      "subject": "docs(dashboard): document sanitized public operation",
+      "source_evidence": "Reconstructed-From: d293941..f905960 plus reconstruction audit\n\nReconstruction-Kind: public-sanitization\n\nConfidence: high"
+    },
+    {
+      "ordinal": 19,
+      "commit": "ea3c401dd3a6a1c3c39a203ecff7873e360fa885",
+      "subject": "build(dashboard): make tools and web app independently reproducible",
+      "source_evidence": "Reconstructed-From: self-containment audit of children-edu-dashboard-functional-v5\n\nReconstruction-Kind: inferred-functional-engineering-fix\n\nConfidence: high"
+    },
+    {
+      "ordinal": 20,
+      "commit": "c4abb05a4a475924031c5e1eee4423428d045070",
+      "subject": "docs(ops): define private input backup procedure",
+      "source_evidence": "Later engineering/operations addition; not attributed to an archived source without evidence."
+    },
+    {
+      "ordinal": 21,
+      "commit": "da3317ddf9c5d42c8530f6f8a80c46950e80e347",
+      "subject": "feat(ops): export and verify private dashboard state",
+      "source_evidence": "Later engineering/operations addition; not attributed to an archived source without evidence."
+    },
+    {
+      "ordinal": 22,
+      "commit": "90db67b39538d26775303f9e415bf125d584b287",
+      "subject": "fix(ops): verify backup checksum index",
+      "source_evidence": "Later engineering/operations addition; not attributed to an archived source without evidence."
+    },
+    {
+      "ordinal": 23,
+      "commit": "12bba4d9df7b760c2628876b9a6fc696e30cf65a",
+      "subject": "feat(ops): restore dashboard snapshots in isolation",
+      "source_evidence": "Later engineering/operations addition; not attributed to an archived source without evidence."
+    },
+    {
+      "ordinal": 24,
+      "commit": "34447b0b231190410424d287974cce13f1fae8d8",
+      "subject": "feat(backup): preserve legacy dashboard JSON configuration",
+      "source_evidence": "Later engineering/operations addition; not attributed to an archived source without evidence."
+    }
+  ],
+  "revision_rule": "This revision is one semantic documentation commit directly after content_baseline. The listed interim documentation objects were superseded during consolidation and are not ancestors of the current result. Later descendants may include fixes; history rewrites need an explicit old-to-new map.",
+  "superseded_interim_documentation_commits": [
+    "5636455cc48556d3acb939df2fe85e0460954e77",
+    "05d22f9ac5af38dd3a581bc4e20f783cd8b37a76",
+    "a99815abe2c4520f80158c611fc30ffdb5b84794"
+  ]
+}
