@@ -2,6 +2,10 @@
 
 记录族：`CK-HISTORY-20261208-01`；修订 2；2026-12-08。具体映射和来源版本见本仓 [history/lineage.json](history/lineage.json)，不依赖原工作区文件。正常安装、开发、部署和备份说明仍在 README.md、BACKUP.md 及既有项目文档。
 
+## 归档反向入口
+
+对应冻结归档记录 `CK-ARCHIVE-20261202`，来源单元 `CK-SRC-003`、`CK-SRC-004`、`CK-SRC-006`、`CK-SRC-009`、`CK-SRC-010`。在归档内按归档编号 → 来源编号 → `CK-DASHBOARD` 查找本成果的当前提交、bundle 和校验记录。归档可迁移，固定编号不变。公开落点为 GitHub `qAhi256aPL99/children-edu-dashboard` 的 `main`。
+
 ## 来自哪里，怎样处理
 
 原件在私有冻结归档保留，工作副本按目录提取、按功能拆分/合组、推断无Git阶段，随后脱敏并补齐工程运行条件。公开成果不是所有原仓的普通 Git merge，也不是全体原始文件的原样复制。早期搬迁日志不完整；现在补证不冒充当时封存。
@@ -30,7 +34,7 @@
 
 ## 去向、保存范围与准确核验
 
-目标云端：[https://github.com/qAhi256aPL99/children-edu-dashboard](https://github.com/qAhi256aPL99/children-edu-dashboard)；此次成果无已确认发布回执。原处私有说明记录本地候选、成果 bundle、当前完整 HEAD、封装SHA-256和核验日期。公开文档不存私有绝对路径；目标URL不是发布证据。
+目标云端：[https://github.com/qAhi256aPL99/children-edu-dashboard](https://github.com/qAhi256aPL99/children-edu-dashboard) 的 `main`；2026-12-09 核验 HEAD：`1c6aa80d6e717e44b627ee7ac512c8e88008d1b4`。私有归档记录本地位置、成果 bundle、SHA-256 和核验时间；公开文档不存私有绝对路径。
 
 原件私有保留；原始 bundle 保存源Git历史；成果仓库及成果 bundle 保存脱敏重建历史。bundle均不保证覆盖全部未提交/忽略文件、数据库或外部对象。副本是否独立备份、是否可跨机恢复另行核实。
 
